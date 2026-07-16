@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget test bench: every tool, every category</title>
+  <style>
+    :root { --ink: #1c1326; --line: #e3dced; --pass: #15803d; --fail: #b42318; --review: #b26a00; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; line-height: 1.5;
+           color: var(--ink); background: #faf9fc; }
+    header.page { background: #1c1326; color: #fff; padding: 2rem clamp(1rem, 4vw, 3rem); }
+    header.page p { max-width: 60ch; margin: 0.5rem 0 0; color: #d9d2e6; }
+    main { max-width: 70rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 5rem; }
+    section.tool { margin: 3rem 0; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+                   padding: 1.5rem clamp(1rem, 3vw, 2rem); }
+    section.tool > h2 { margin-top: 0; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+    section.tool > h2 .wcag { font-size: 0.8rem; font-weight: 600; color: #6d3ad0; background: #f0eafb;
+                              padding: 0.15rem 0.5rem; border-radius: 999px; }
+    .case { border-top: 1px dashed var(--line); padding: 1.1rem 0; }
+    .case:first-of-type { border-top: 0; }
+    .expect { font-size: 0.85rem; margin: 0 0 0.6rem; padding: 0.35rem 0.6rem; border-radius: 8px;
+              display: inline-block; font-weight: 600; }
+    .expect.pass   { background: #e7f6ec; color: var(--pass); }
+    .expect.fail   { background: #fdecea; color: var(--fail); }
+    .expect.review { background: #fbf1e2; color: var(--review); }
+    .expect.info   { background: #eef1fb; color: #1d4ed8; }
+    .demo { margin: 0.4rem 0; }
+    /* Generic form styling */
+    label { font-weight: 600; }
+    input:not([type=checkbox]):not([type=radio]):not([type=image]), select, textarea {
+      font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #9a93a8; border-radius: 6px; }
+    button { font: inherit; }
+    .btn { padding: 0.55rem 1rem; border: 0; border-radius: 8px; background: #6d3ad0; color: #fff; cursor: pointer; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    figure { margin: 0; }
+    /* Font icons: self-contained glyphs via ::before so no external font is needed.
+       The widget's isFontIcon() detects a non-empty ::before content. */
+    .ico { display: inline-block; width: 1.1em; text-align: center; font-style: normal; }
+    .ico-star::before   { content: "\2605"; }
+    .ico-cog::before    { content: "\2699"; }
+    .ico-bell::before   { content: "\1F514"; }
+    .ico-heart::before  { content: "\2665"; }
+    .ico-search::before { content: "\1F50D"; }
+    .ico-warn::before   { content: "\26A0"; }
+    /* Colour-contrast swatches with known ratios (computed against their background). */
+    .swatch { padding: 0.6rem 0.9rem; border-radius: 8px; margin: 0.3rem 0; font-weight: 600; }
+    .ui-box { display: inline-flex; gap: 0.5rem; }
+    .ui-chip { width: 40px; height: 40px; border-radius: 8px; }
+    /* Touch-target helpers */
+    .toolbar { display: flex; gap: 2px; }
+    .tiny { width: 20px; height: 20px; min-width: 0; padding: 0; display: inline-flex;
+            align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700;
+            border: 1px solid #9a93a8; border-radius: 4px; background: #fff; cursor: pointer; }
+    .big { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #9a93a8; background: #fff; cursor: pointer; }
+    .spaced { display: flex; gap: 16px; }
+    .note { font-size: 0.85rem; color: #5c5470; }
+  </style>
+</head>
+<body>
+  <header class="page">
+    <h1>Intopia accessibility widget: full test bench</h1>
+    <p>One page that exercises every category of all five tools. Open the widget toolbar
+       (bottom-right), run each tool, and check its annotations match the labelled expectations.
+       Green = should pass, red = should flag an issue, amber = should land in "Needs review".</p>
+  </header>
+
+  <main>
+
+    <!-- ============================================================= -->
+    <!-- 1. HEADINGS  (1.3.1 / 2.4.6)                                  -->
+    <!-- ============================================================= -->
+    <section class="tool">
+      <h2>1. Headings <span class="wcag">WCAG 1.3.1 / 2.4.6</span></h2>
+      <p class="note">The page starts at H1 (header) then this H2. The cases below deliberately
+         break the sequence. None of these are strict WCAG failures, so the tool flags them amber
+         as structural advisories: empty headings, skipped levels, multiple H1s, and
+         <code>role="heading"</code> without <code>aria-level</code>.</p>
+
+      <div class="case">
+        <p class="expect pass">Pass: correct H3 under this H2</p>
+        <h3>Properly nested H3</h3>
+      </div>
+
+      <div class="case">
+        <p class="expect review">Advisory (amber): skipped level (H3 &rarr; H5)</p>
+        <h5>Jumps from H3 to H5</h5>
+      </div>
+
+      <div class="case">
+        <p class="expect review">Advisory (amber): empty heading</p>
+        <h3></h3>
+        <p class="note">An H3 with no text content.</p>
+      </div>
+
+      <div class="case">
+        <p class="expect review">Advisory (amber): a second H1 on the page</p>
+        <h1>Second H1 (there should only be one)</h1>
+      </div>
+
+      <div class="case">
+        <p class="expect review">Advisory (amber): role="heading" with no aria-level (defaults to H2)</p>
+        <div role="heading">Customer reviews</div>
+      </div>
+
+      <div class="case">
+        <p class="expect pass">Pass: role="heading" with an explicit aria-level</p>
+        <div role="heading" aria-level="3">Shipping information</div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- 2. NAME, ROLE, VALUE  (4.1.2)                                 -->
+    <!-- ============================================================= -->
+    <section class="tool">
+      <h2>2. Name, Role, Value <span class="wcag">WCAG 4.1.2</span></h2>
+      <p class="note">Every interactive element: its role, accessible name, current value, and ARIA
+         states as chips. Flags "NO ROLE" (focusable but no role) and "(no accessible name)".</p>
+
+      <div class="case">
+        <p class="expect pass">Pass: named, roled controls</p>
+        <div class="row">
+          <button type="button">Save changes</button>
+          <a href="#anchor">A real link</a>
+          <label for="nrv-name">Full name</label>
+          <input id="nrv-name" type="text" value="Ada Lovelace">
+        </div>
+      </div>
+
+      <div class="case">
+        <p class="expect fail">Fail: focusable div with no role (shows "NO ROLE")</p>
+        <div tabindex="0">I look clickable but I am a bare div with tabindex=0</div>
+      </div>
+
+      <div class="case">
+        <p class="expect fail">Fail: button with no accessible name</p>
+        <button type="button" aria-label=""></button>
+        <span class="note">Empty button, empty aria-label, no text.</span>
+      </div>
+
+      <div class="case">
+        <p class="expect info">States: value, checked, expanded, pressed, selected, current, invalid, required, haspopup</p>
+        <div class="row">
+          <label for="nrv-vol">Volume</label>
+          <input id="nrv-vol" type="range" min="0" max="100" value="60">
+
+          <span role="slider" aria-label="Zoom" aria-valuenow="3" aria-valuetext="300%" tabindex="0">Zoom</span>
+
+          <label><input type="checkbox" checked> Subscribe (checked)</label>
+
+          <button type="button" role="switch" aria-checked="true" aria-label="Wi-Fi">On</button>
+
+          <button type="button" aria-pressed="true">Bold (toggle, pressed)</button>
+
+          <button type="button" aria-expanded="false" aria-controls="nrv-panel">Show details</button>
+          <div id="nrv-panel" hidden>hidden panel</div>
+
+          <a href="#current" aria-current="page">Current page link</a>
+
+          <label for="nrv-email">Email</label>
+          <input id="nrv-email" type="email" aria-invalid="true" aria-required="true" value="not-an-email">
+
+          <button type="button" aria-haspopup="menu">Options menu</button>
+
+          <label for="nrv-pwd">Password (value should be masked)</label>
+          <input id="nrv-pwd" type="password" value="hunter2secret">
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- 3. IMAGES / ALT TEXT  (1.1.1)                                 -->
+    <!-- ============================================================= -->
+    <section class="tool">
+      <h2>3. Images / Alt Text <span class="wcag">WCAG 1.1.1</span></h2>
+      <p class="note">Inline SVGs, <code>role="img"</code>, <code>input[type=image]</code>, figures,
+         font icons, and CSS background images. Tiny inline SVGs are used as stand-in images so the
+         page needs no network. Grouped by the tool into Issues and Needs review.</p>
+
+      <!-- Reusable 1x1-ish SVG shapes act as "images". -->
+
+      <div class="case">
+        <p class="expect fail">Issue: &lt;img&gt; with no alt attribute</p>
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40'%3E%3Crect width='60' height='40' fill='%236d3ad0'/%3E%3C/svg%3E" width="60" height="40">
+      </div>
+
+      <div class="case">
+        <p class="expect fail">Issue: inline SVG with role="img" but no name</p>
+        <svg role="img" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#b42318"/></svg>
+      </div>
+
+      <div class="case">
+        <p class="expect fail">Issue: inline SVG with no role and no name</p>
+        <svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="#1c5d63"/></svg>
+      </div>
+
+      <div class="case">
+        <p class="expect fail">Issue: role="img" element (not svg) without a name</p>
+        <span role="img" style="display:inline-block;width:40px;height:40px;background:#b26a00"></span>
+      </div>
+
+      <div class="case">
+        <p class="expect fail">Issue: font icon with no name and no aria-hidden</p>
+        <i class="ico ico-star" style="font-size:1.6rem"></i>
+        <span class="note">Bare decorative-looking glyph, nothing to suppress or name it.</span>
+      </div>
+
+      <div class="case">
+        <p class="expect fail">Issue: image button (input type=image) with no alt</p>
+        <input type="image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Crect width='60' height='30' fill='%236d3ad0'/%3E%3C/svg%3E">
+      </div>
+
+      <div class="case">
+        <p class="expect review">Review: filename used as alt text</p>
+        <img alt="DSC_00423.jpg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40'%3E%3Crect width='60' height='40' fill='%23888'/%3E%3C/svg%3E" width="60" height="40">
+      </div>
+
+      <div class="case">
+        <p class="expect review">Review: alt longer than 150 characters</p>
+        <img alt="A very long alternative text that keeps going and going well past any reasonable length for an alt attribute, describing every leaf and shadow and reflection until it clearly should have been a long description instead of alt text." src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40'%3E%3Crect width='60' height='40' fill='%23555'/%3E%3C/svg%3E" width="60" height="40">
+      </div>
+
+      <div class="case">
+        <p class="expect review">Review: figure with no caption / accessible name</p>
+        <figure>
+          <img alt="Bar chart" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Crect width='80' height='40' fill='%236d3ad0'/%3E%3C/svg%3E" width="80" height="40">
+        </figure>
+      </div>
+
+      <div class="case">
+        <p class="expect review">Review: font icon relying on title</p>
+        <i class="ico ico-cog" title="Settings" style="font-size:1.6rem"></i>
+      </div>
+
+      <div class="case">
+        <p class="expect review">Review: CSS background image, not declared to AT</p>
+        <div style="width:80px;height:50px;border-radius:8px;background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2250%22%3E%3Crect width=%2280%22 height=%2250%22 fill=%22%231c5d63%22/%3E%3C/svg%3E')"></div>
+      </div>
+
+      <div class="case">
+        <p class="expect info">Pass/info: &lt;img&gt; with descriptive alt</p>
+        <img alt="Golden retriever puppy asleep in a basket" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='50'%3E%3Crect width='80' height='50' fill='%236d3ad0'/%3E%3C/svg%3E" width="80" height="50">
+      </div>
+
+      <div class="case">
+        <p class="expect pass">Pass: decorative image, correctly empty alt</p>
+        <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='16'%3E%3Crect width='80' height='16' fill='%23ccc'/%3E%3C/svg%3E" width="80" height="16">
+      </div>
+
+      <div class="case">
+        <p class="expect info">Info: named SVG (aria-label), title, and labelledby variants</p>
+        <div class="row">
+          <svg role="img" aria-label="Success tick" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#15803d"/></svg>
+          <svg role="img" width="36" height="36" viewBox="0 0 36 36"><title>Warning triangle</title><rect width="36" height="36" fill="#b26a00"/></svg>
+          <span id="svg-lbl" class="note">Company logo</span>
+          <svg role="img" aria-labelledby="svg-lbl" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#6d3ad0"/></svg>
+        </div>
+      </div>
+
+      <div class="case">
+        <p class="expect info">Info: named role="img" and named figure</p>
+        <div class="row">
+          <span role="img" aria-label="Five stars" style="display:inline-block;width:40px;height:24px;background:#b26a00"></span>
+          <figure>
+            <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='36'%3E%3Crect width='60' height='36' fill='%236d3ad0'/%3E%3C/svg%3E" width="60" height="36">
+            <figcaption>Quarterly revenue, 2025</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="case">
+        <p class="expect info">Info: named font icon, hidden font icon, and hidden background image</p>
+        <div class="row">
+          <i class="ico ico-bell" aria-label="Notifications" role="img" style="font-size:1.6rem"></i>
+          <i class="ico ico-heart" aria-hidden="true" style="font-size:1.6rem"></i>
+          <div aria-hidden="true" style="width:60px;height:30px;background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2230%22%3E%3Crect width=%2260%22 height=%2230%22 fill=%22%23ccc%22/%3E%3C/svg%3E')"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- 4. COLOUR CONTRAST  (1.4.3 / 1.4.11)                          -->
+    <!-- ============================================================= -->
+    <section class="tool">
+      <h2>4. Colour Contrast <span class="wcag">WCAG 1.4.3 / 1.4.11</span></h2>
+      <p class="note">This tool is interactive: pick two colours with the eyedropper, then Check.
+         Each swatch below states the two hex values and the expected ratio so you can verify the
+         reading. Sample the text colour, then the background colour behind it.</p>
+
+      <div class="case">
+        <p class="expect fail">Fail: #999999 text on #ffffff &mdash; ratio 2.85:1 (fails AA)</p>
+        <p class="swatch" style="color:#999999;background:#ffffff;border:1px solid var(--line)">
+          Low-contrast body text. Pick the grey text, then the white background.</p>
+      </div>
+
+      <div class="case">
+        <p class="expect pass">Pass: #595959 text on #ffffff &mdash; ratio 7.0:1 (passes AA &amp; AAA)</p>
+        <p class="swatch" style="color:#595959;background:#ffffff;border:1px solid var(--line)">
+          Comfortable body text at 7:1.</p>
+      </div>
+
+      <div class="case">
+        <p class="expect review">Large-text only: #949494 text on #ffffff &mdash; ratio 3.03:1 (passes AA Large, fails AA Normal)</p>
+        <p class="swatch" style="color:#949494;background:#ffffff;font-size:1.8rem;font-weight:700;border:1px solid var(--line)">
+          Big heading grey</p>
+      </div>
+
+      <div class="case">
+        <p class="expect fail">1.4.11 non-text contrast: #cfcfcf control border on #ffffff &mdash; ratio 1.56:1 (fails 3:1)</p>
+        <div class="ui-box">
+          <span class="ui-chip" style="background:#ffffff;border:2px solid #cfcfcf"></span>
+          <span class="note">A form control outline this faint fails the 3:1 UI-component minimum.
+            Pick the border colour, then the white behind it.</span>
+        </div>
+      </div>
+
+      <div class="case">
+        <p class="expect pass">1.4.11 pass: #6d3ad0 control on #ffffff &mdash; ratio 6.6:1</p>
+        <div class="ui-box">
+          <span class="ui-chip" style="background:#6d3ad0"></span>
+          <span class="note">Solid brand control against white, comfortably above 3:1.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- 5. TOUCH TARGET  (2.5.8)                                      -->
+    <!-- ============================================================= -->
+    <section class="tool">
+      <h2>5. Touch Target <span class="wcag">WCAG 2.5.8</span></h2>
+      <p class="note">A 24px disc is drawn on each control's centre. Red = undersized AND crowded
+         (fail). Green = large enough, or undersized but isolated (spacing exception). A control's
+         target also absorbs an adjacent associated label.</p>
+
+      <div class="case">
+        <p class="expect fail">Fail: 20&times;20 icon buttons, 2px apart (undersized + crowded)</p>
+        <div class="toolbar" role="toolbar" aria-label="Formatting">
+          <button class="tiny" type="button" aria-label="Bold">B</button>
+          <button class="tiny" type="button" aria-label="Italic">I</button>
+          <button class="tiny" type="button" aria-label="Underline">U</button>
+          <button class="tiny" type="button" aria-label="Strikethrough">S</button>
+        </div>
+      </div>
+
+      <div class="case">
+        <p class="expect pass">Pass (spacing exception): a single isolated 20&times;20 button</p>
+        <button class="tiny" type="button" aria-label="Help">?</button>
+      </div>
+
+      <div class="case">
+        <p class="expect pass">Pass: 44&times;44 buttons with 16px gaps</p>
+        <div class="spaced">
+          <button class="big" type="button" aria-label="Home">&#8962;</button>
+          <button class="big" type="button" aria-label="Search">&#128269;</button>
+          <button class="big" type="button" aria-label="Profile">&#128100;</button>
+        </div>
+      </div>
+
+      <div class="case">
+        <p class="expect info">Label folded into target: the checkbox's target absorbs its adjacent label</p>
+        <div class="row">
+          <input id="tt-agree" type="checkbox">
+          <label for="tt-agree">I agree to the terms</label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../intopia-accessibility-toolbar.js"></script>
+</body>
+</html>

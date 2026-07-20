@@ -4077,9 +4077,8 @@
       grip.setAttribute("stroke", "#2E7D32");
       grip.setAttribute("stroke-width", "2");
       grip.setAttribute("class", "aw-line-grip");
-      grip.setAttribute("tabindex", "0");
-      grip.setAttribute("role", "button");
-      grip.setAttribute("aria-label", "Drag marker " + num);
+      // Mouse-only drag convenience. Not focusable / not a button: the
+      // keyboard affordance is the label's .lbl-drag button (onContrastMarkerKey).
       grip.addEventListener("pointerdown", function (e) {
         onContrastMarkerDragStart(e, num, lbl);
       });
@@ -4875,9 +4874,8 @@
       grip.setAttribute("stroke", stroke);
       grip.setAttribute("stroke-width", "2");
       grip.setAttribute("class", "aw-line-grip");
-      grip.setAttribute("tabindex", "0");
-      grip.setAttribute("role", "button");
-      grip.setAttribute("aria-label", "Drag annotation " + (idx + 1));
+      // Mouse-only drag convenience. Not focusable / not a button: the
+      // keyboard affordance is the label's .lbl-drag button (onLabelKey).
       grip.addEventListener("pointerdown", function (e) {
         var lbl = overlayEl.querySelector('.aw-label[data-idx="' + idx + '"]');
         if (lbl) onLabelDragStart(e, item, lbl);
